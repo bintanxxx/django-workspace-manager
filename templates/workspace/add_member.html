@@ -1,0 +1,137 @@
+<!-- <h2>Tambah Member ke Workspace: {{ workspace.name }}</h2>
+
+<form method="POST">
+  {% csrf_token %}
+  <input type="text" name="username" placeholder="Username user" required>
+  <select name="role">
+    <option value="leader">Leader</option>
+    <option value="member">Member</option>
+  </select>
+  <button type="submit">Tambah</button>
+</form> -->
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Member ke Workspace: {{ workspace.name }}</title>
+    <!-- Impor Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Impor Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb; /* Latar belakang abu-abu sangat muda (lebih modern) */
+            color: #1f2937; /* Warna teks utama (abu-abu tua) */
+        }
+        /* Gaya kustom untuk scrollbar tipis */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* Styling umum untuk input dan select */
+        .form-input, .form-select {
+            @apply block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm transition-colors duration-150 bg-white; /* rounded-lg, focus:border-transparent */
+        }
+        .form-label {
+            @apply block text-sm font-medium text-gray-600 mb-1.5; /* Warna label sedikit lebih terang */
+        }
+        .primary-button {
+            @apply w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-lg shadow-md text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150 ease-in-out transform hover:scale-[1.02]; /* py-3, rounded-lg, font-semibold, shadow-md, hover effect */
+        }
+        .link-button { /* Untuk tombol kembali yang lebih subtle */
+            @apply inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors duration-150;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigasi Atas (Konsisten dengan halaman lain) -->
+    <nav class="bg-white border-b border-gray-200/80"> <!-- Border lebih subtle -->
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl"> <!-- Max-width lebih besar untuk nav -->
+            <div class="flex justify-between items-center h-16"> <!-- Tinggi nav sedikit bertambah -->
+                <div class="flex-shrink-0">
+                    <a href="{% url 'dashboard' %}" class="text-xl font-bold text-gray-800 hover:text-indigo-600 transition-colors">
+                        Nama Aplikasi <!-- Ganti dengan nama aplikasi Anda, font lebih bold -->
+                    </a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'logout' %}" class="text-sm text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200/70 px-3 py-1.5 rounded-md font-medium transition-colors">
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Kontainer Utama Halaman -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <div class="max-w-lg mx-auto"> <!-- Max-width lebih fokus untuk konten utama form -->
+            
+            <!-- Tombol Kembali -->
+            <div class="mb-6">
+                <a href="{% url 'workspace_detail' workspace.id %}" class="link-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Kembali ke Detail Workspace
+                </a>
+            </div>
+
+            <!-- Wrapper Form Utama -->
+            <div class="bg-white p-8 md:p-10 rounded-xl shadow-lg">
+                <!-- Header Form -->
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Tambah Member Baru</h2>
+                    <p class="text-sm text-gray-500 mt-2">
+                        Untuk workspace: <span class="font-semibold text-indigo-700">{{ workspace.name }}</span>
+                    </p>
+                </div>
+
+                <!-- Body Form -->
+                <form method="POST" class="space-y-6">
+                    {% csrf_token %}
+                    <div>
+                        <label for="username" class="form-label">Username Pengguna</label>
+                        <input type="text" name="username" id="username" placeholder="Ketik username yang akan ditambahkan" required class="form-input">
+                    </div>
+                    <div>
+                        <label for="role" class="form-label">Peran (Role)</label>
+                        <select name="role" id="role" class="form-select">
+                            <option value="leader">Leader</option>
+                            <option value="member" selected>Member</option>
+                        </select>
+                    </div>
+                    <div class="pt-3">
+                        <button type="submit" class="primary-button">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" /> <!-- Ikon plus yang berbeda -->
+                              </svg>
+                            Tambah Member ke Workspace
+                        </button>
+                    </div>
+                </form>
+            </div>
+             <!-- Footer Sederhana di bawah kartu -->
+            <p class="text-center text-xs text-gray-400 mt-8">
+                &copy; {% now "Y" %} Nama Aplikasi Anda. Semua hak dilindungi.
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

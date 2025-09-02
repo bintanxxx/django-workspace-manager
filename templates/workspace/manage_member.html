@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Anggota: {{ workspace.name }}</title>
+    <!-- Impor Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Impor Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1f2937;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        .form-input, .form-select {
+            @apply block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm transition-colors duration-150 bg-white;
+        }
+        .form-label {
+            @apply block text-sm font-medium text-gray-700 mb-1.5;
+        }
+        .primary-button {
+            @apply inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150 ease-in-out;
+        }
+        .update-button-sm {
+            @apply inline-flex items-center justify-center px-3 py-1.5 border border-transparent rounded-md text-xs font-medium text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150;
+        }
+        .update-button-sm:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+        }
+        .danger-button-sm {
+            @apply inline-flex items-center justify-center px-3 py-1.5 border border-transparent rounded-md text-xs font-medium text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="bg-white/80 border-b border-gray-200/80 backdrop-blur-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'workspace_detail' workspace_id %}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Kembali ke Workspace
+                    </a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'logout' %}" class="text-sm text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200/70 px-3 py-1.5 rounded-md font-medium transition-colors">
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+        <div class="max-w-4xl mx-auto">
+            <header class="mb-10">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Kelola Anggota</h1>
+                <p class="mt-2 text-lg text-gray-600">Tambah, hapus, dan ubah peran anggota untuk workspace <span class="font-semibold text-indigo-600">{{ workspace.name }}</span>.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div class="lg:col-span-1 sticky top-24">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200/80">
+                        <h3 class="text-lg font-bold text-gray-800 mb-5">Tambah Anggota Baru</h3>
+                        <form action="{% url 'add_member' workspace_id %}" method="POST" class="space-y-5">
+                            {% csrf_token %}
+                            <div>
+                                <label for="username" class="form-label">Username Pengguna</label>
+                                <input type="text" name="username" id="username" placeholder="Ketik username..." class="form-input" required>
+                            </div>
+                            <div>
+                                <label for="role" class="form-label">Peran / Role</label>
+                                <select name="role" id="role" class="form-select">
+                                    <option value="leader">Leader</option>
+                                    <option value="member" selected>Member</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="primary-button w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                Tambah
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200/80">
+                        <h3 class="text-lg font-bold text-gray-800 mb-5">Daftar Anggota Saat Ini</h3>
+                        <div class="space-y-4">
+                            {% for member in member_in_wp %}
+                            <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 border border-gray-200 space-x-4">
+                                <form action="{% url 'update_role' workspace_id member.user_id.id %}" method="POST" class="flex items-center flex-grow min-w-0 space-x-4">
+                                    {% csrf_token %}
+                                    <div class="flex-shrink-0 h-10 w-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                        <span class="text-indigo-700 font-semibold">{{ member.user_id.username|slice:":1"|upper }}</span>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-gray-900 truncate">{{ member.user_id.username }}</p>
+                                        <select name="role" class="text-xs text-gray-500 bg-transparent border-none p-0 focus:ring-0 appearance-none">
+                                            <option value="leader" {% if member.role == 'leader' %}selected{% endif %}>Leader</option>
+                                            <option value="member" {% if member.role == 'member' %}selected{% endif %}>Member</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="update-button-sm">Update</button>
+                                </form>
+
+                                <form action="{% url 'delete_member' workspace_id member.user_id.id %}" method="POST" onsubmit="return confirm('Anda yakin ingin menghapus {{ member.user_id.username }} dari workspace ini?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="danger-button-sm">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                            {% empty %}
+                            <p class="text-center text-sm text-gray-500 py-8">Belum ada anggota di workspace ini.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

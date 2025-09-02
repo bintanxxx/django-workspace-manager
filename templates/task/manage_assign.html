@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Hak Akses: {{ task.title }}</title>
+    <!-- Impor Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Impor Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* bg-slate-50 */
+            color: #1f2937;
+        }
+        /* Gaya kustom untuk scrollbar tipis */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* Styling umum untuk input dan select */
+        .form-input, .form-select {
+            @apply block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm transition-colors duration-150 bg-white;
+        }
+        .form-label {
+            @apply block text-sm font-medium text-gray-700 mb-1.5;
+        }
+
+        /* Tombol Aksi */
+        .primary-button {
+            @apply inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150 ease-in-out;
+        }
+        .danger-button-sm {
+             @apply inline-flex items-center justify-center h-8 w-8 rounded-full text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    
+    <!-- Navigasi Atas -->
+    <nav class="bg-white/80 border-b border-gray-200/80 backdrop-blur-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+            <div class="flex justify-between items-center h-16">
+                <a href="{% url 'task_detail' task.id %}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Kembali ke Detail Task
+                </a>
+                <a href="{% url 'logout' %}" class="text-sm text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200/70 px-3 py-1.5 rounded-md font-medium transition-colors">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Kontainer Utama Halaman -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+        <div class="max-w-4xl mx-auto">
+            
+            <!-- Header Halaman -->
+            <header class="mb-10">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Kelola Hak Akses Tugas</h1>
+                <p class="mt-2 text-lg text-gray-600">Atur siapa saja yang dapat melihat dan berinteraksi dengan tugas <span class="font-semibold text-indigo-600">{{ task.title }}</span>.</p>
+            </header>
+
+            <!-- Grid untuk Dua Kolom -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                
+                <!-- Kolom Kiri: Tambah Anggota -->
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200/80 space-y-5">
+                    <h3 class="text-lg font-bold text-gray-800">Tambahkan Anggota ke Tugas</h3>
+                    <form action="" method="POST"> <!-- Ganti # dengan URL untuk menambah assignee -->
+                        {% csrf_token %}
+                        <div class="space-y-3 max-h-80 overflow-y-auto pr-2">
+                            {% for member in member_not_assign %}
+                                <label class="flex items-center p-3 rounded-lg hover:bg-gray-100 cursor-pointer bg-gray-50 border border-gray-200">
+                                    <input type="checkbox" name="assignees_to_add" value="{{ member.user_id.id }}" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 mr-4">
+                                    <div class="flex-shrink-0 h-8 w-8 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                                        <span class="text-gray-600 font-semibold text-xs">{{ member.user_id|slice:":1"|upper }}</span>
+                                    </div>
+                                    <span class="text-sm text-gray-800 font-medium">{{ member.user_id }}</span>
+                                </label>
+                            {% empty %}
+                                <p class="text-center text-sm text-gray-500 py-4">Semua anggota workspace sudah ditambahkan ke tugas ini.</p>
+                            {% endfor %}
+                        </div>
+                        {% if member_not_assign %}
+                        <div class="pt-4 border-t border-gray-200">
+                            <button type="submit" class="primary-button w-full">Tambahkan Anggota Terpilih</button>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <!-- Kolom Kanan: Anggota Terdaftar -->
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200/80 space-y-5">
+                    <h3 class="text-lg font-bold text-gray-800">Anggota yang Ditugaskan</h3>
+                    <div class="space-y-3">
+                        {% for assign in assign_in_task %}
+                            {% if not assign.is_deleted %}
+                                <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 border border-gray-200">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-8 w-8 bg-indigo-100 rounded-full flex items-center justify-center mr-3">
+                                            <span class="text-indigo-700 font-semibold">{{ assign.user_id|slice:":1"|upper }}</span>
+                                        </div>
+                                        <span class="text-sm text-gray-800 font-medium">{{ assign.user_id }}</span>
+                                    </div>
+                                    <form action="{% url 'delete_assign' task.id assign.user_id.id %}" method="POST" onsubmit="return confirm('Anda yakin ingin menghapus {{ assign.user_id }} dari tugas ini?')">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="workspace_id" value="{{ workspace_id }}">
+                                        <input type="hidden" name="assignee_to_remove" value="{{ assign.user_id.id }}">
+                                        <button type="submit" class="danger-button-sm">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        {% empty %}
+                            <p class="text-center text-sm text-gray-500 py-4">Belum ada anggota yang ditugaskan.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

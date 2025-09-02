@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Workspace Anda</title>
+    <!-- Impor Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Impor Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb; /* Latar belakang sedikit abu-abu untuk kesan modern */
+            color: #1f2937; /* Warna teks utama lebih kontras */
+        }
+        /* Gaya kustom untuk scrollbar tipis */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* Gaya untuk tombol utama (Tambah Workspace) */
+        .primary-button {
+            @apply inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150 ease-in-out;
+        }
+        /* Efek hover yang lebih jelas untuk tombol utama */
+        .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Gaya untuk item workspace */
+        .workspace-link {
+            @apply flex bg-white p-4 rounded-lg border border-gray-200/80 shadow-sm transition-all duration-200 ease-in-out;
+        }
+        /* Efek hover yang lebih jelas untuk item workspace */
+        .workspace-link:hover {
+            transform: scale(1.02);
+            border-color: #6366f1; /* Warna border indigo saat hover */
+            box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.07);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigasi Atas -->
+    <nav class="bg-white border-b border-gray-200/80 sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo atau Nama Aplikasi -->
+                <div class="flex-shrink-0">
+                    <a href="/" class="text-xl font-bold text-gray-800 hover:text-indigo-600 transition-colors">
+                        Nama Aplikasi
+                    </a>
+                </div>
+
+                <!-- Menu Kanan -->
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'edit_profile' %}" class="text-sm text-gray-600 hover:text-indigo-600 font-medium px-3 py-2 rounded-md transition-colors">
+                        Edit Profil
+                    </a>
+                    <a href="{% url 'logout' %}" class="text-sm text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-md font-medium transition-colors">
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Kontainer Utama -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12 max-w-4xl">
+
+        <!-- Header Halaman -->
+        <header class="mb-8 md:mb-10">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+                Halo, <span class="font-bold text-indigo-600">{{ user.username }}</span>!
+            </h1>
+            <h2 class="text-lg md:text-xl text-gray-500 mt-1">Selamat datang di dashboard Anda.</h2>
+        </header>
+
+        <!-- Bagian Workspace -->
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Workspace Anda</h3>
+                <a href="{% url 'create_workspace' %}" class="primary-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                    </svg>
+                    Tambah Workspace
+                </a>
+            </div>
+
+            {% if workspaces %}
+                <div class="space-y-4">
+                    {% for workspace in workspaces %}
+                        {% if not workspace.is_deleted %}
+                        <!-- PERUBAHAN TATA LETAK DIMULAI DI SINI -->
+                        <a href="{% url 'workspace_detail' workspace.id %}" class="workspace-link !flex-col !items-start">
+                            <!-- Baris atas untuk Ikon dan Nama -->
+                            <div class="flex items-center w-full">
+                                <div class="mr-4 flex-shrink-0 bg-indigo-50 p-3 rounded-lg">
+                                    <svg class="h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                    </svg>
+                                </div>
+                                <h4 class="text-md font-semibold text-gray-800">{{ workspace.name }}</h4>
+                            </div>
+                            <!-- Baris bawah untuk Deskripsi -->
+                            <p class="text-gray-500 text-sm mt-3 w-full pl-1">
+                                Klik untuk melihat detail
+                            </p>
+                        </a>
+                        <!-- PERUBAHAN TATA LETAK SELESAI -->
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- Pesan jika tidak ada workspace -->
+                <div class="text-center bg-gray-50 text-gray-600 p-8 rounded-lg border-2 border-dashed border-gray-200">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">Anda belum memiliki workspace</h3>
+                    <p class="mt-1 text-sm text-gray-500">Buat workspace baru untuk memulai kolaborasi.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Footer Sederhana -->
+        <footer class="mt-12 pt-8 border-t border-gray-200/80 text-center text-gray-500 text-sm">
+            <p>&copy; {% now "Y" %} Nama Aplikasi Anda. Semua hak dilindungi.</p>
+        </footer>
+    </div>
+</body>
+</html>

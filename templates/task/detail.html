@@ -1,0 +1,285 @@
+<!-- <h2>Detail Task: {{ task.title }}</h2>
+
+<h3>Catatan</h3>
+{% if notes %}
+    <ul>
+        {% for note in notes %}
+            <li><h1>{{note.heading}}</h1></li>
+            <li>{{ note.content }} </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Belum ada catatan.</p>
+{% endif %}
+<form action="{% url 'add_note' task.id %}" method="post">
+    {% csrf_token %}
+
+    <label for="heading">Header</label>
+    <input type="text" id="heading" name="heading" required>
+    <br>
+    <label for="content">Isi Catatan:</label>
+    <textarea id="content" name="content" rows="4" cols="50" required></textarea>
+    <br>
+    <button type="submit">Simpan Catatan</button>
+</form>
+<br>
+
+
+
+
+
+<h3>Komentar</h3>
+{% if combined %}
+     <ul>
+        {% for item in combined %}
+            <li><strong>@{{ item.user.username }}</strong>: {{ item.comment.comment}} ({{ item.comment.commented_at|date:"Y-m-d H:i" }})</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Belum ada komentar.</p>
+{% endif %}
+<form action="{% url 'add_comment' task.id %}" method="post">
+    {% csrf_token %}
+    <textarea name="comment" placeholder="Tambahkan komentar..." required></textarea>
+    <button type="submit">Kirim Komentar</button>
+</form>
+
+
+
+
+
+
+<h3>To-Do List</h3>
+{% if todos %}
+    <form method="post" action="{% url 'update_todos' task.id    %}">
+        {% csrf_token %}
+        <ul>
+            {% for todo in todos %}
+                <li>
+                    <label>
+                        <input type="checkbox" name="todo_ids" value="{{ todo.id }}" {% if todo.is_done %}checked{% endif %}>
+                        {{ todo.title }}
+                    </label>
+                </li>
+            {% endfor %}
+        </ul>
+            <button type="submit">Update Checklist</button>
+    </form>
+
+
+{% else %}
+    <p>Belum ada to-do list.</p>
+{% endif %}
+<form action="{% url 'add_todo' task.id %}" method="post">
+    {% csrf_token %}
+    <label for="todo">Tambah To-Do:</label>
+    <input type="text" id="todo" name="todo" required>
+    <button type="submit">Tambah</button>
+</form>
+ -->
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Task: {{ task.title }}</title>
+    <!-- Impor Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Impor Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff; /* Latar belakang putih bersih */
+            color: #37352f; /* Warna teks utama Notion */
+        }
+        /* Gaya kustom untuk scrollbar tipis (opsional, mirip Notion) */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e0e0e0;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c7c7c7;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* Styling umum untuk input dan textarea */
+        .form-input, .form-textarea {
+            @apply block w-full px-5 py-3.5 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-colors duration-150; /* Padding diubah dari px-4 py-3 menjadi px-5 py-3.5 */
+        }
+        .form-textarea {
+            min-height: 110px; /* Tinggi minimal untuk textarea diubah dari 100px menjadi 110px */
+        }
+        .form-label {
+            @apply block text-sm font-medium text-gray-700 mb-1;
+        }
+        .submit-button {
+            @apply inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-150;
+        }
+        .subtle-button {
+            @apply inline-flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-md transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-1;
+        }
+
+        /* Styling untuk item list (catatan, komentar, todo) */
+        .list-item-card {
+            @apply bg-white p-4 rounded-md border border-gray-200 mb-3;
+        }
+        .list-item-card h1 { /* Khusus untuk heading catatan */
+            @apply text-lg font-semibold text-gray-800 mb-1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigasi Atas (Contoh, sesuaikan dengan navigasi aplikasi Anda) -->
+    <nav class="bg-white border-b border-gray-200">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+            <div class="flex justify-between items-center h-14">
+                <div class="flex-shrink-0">
+                    <a href="{% if task.workspace_id %}{% url 'workspace_detail' task.workspace_id.id %}{% else %}/{% endif %}" class="text-lg font-semibold text-gray-800 hover:text-gray-600">
+                        Kembali ke Workspace <!-- Atau Nama Aplikasi -->
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'logout' %}" class="text-sm text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-md font-medium">
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Kontainer Utama -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 max-w-3xl"> <!-- max-w-3xl untuk fokus konten detail -->
+
+        <!-- Header Task -->
+        <header class="mb-8 pb-4 border-b border-gray-200">
+            <h1 class="text-3xl md:text-4xl font-semibold text-gray-900 mb-2">Detail Task: {{ task.title }}</h1>
+            {% if task.description %}
+            <p class="text-gray-600 text-base leading-relaxed">{{ task.description }}</p>
+            {% endif %}
+            <p class="text-sm text-gray-500 mt-2">Dibuat pada: {{ task.created_at|date:"d M Y, H:i" }}</p>
+            {% if task.due_date %}
+            <p class="text-sm font-medium {% if task.is_overdue and not task.is_completed %}text-red-600{% elif task.is_completed %}text-green-600{% else %}text-yellow-600{% endif %} mt-1">
+                Batas Waktu: {{ task.due_date|date:"d M Y" }}
+                {% if task.is_completed %}(Selesai){% elif task.is_overdue %} (Terlambat){% endif %}
+            </p>
+            {% endif %}
+        </header>
+
+        <!-- Bagian Catatan -->
+        <section class="mb-10">
+            <h2 class="text-xl font-medium text-gray-800 mb-4">Catatan</h2>
+            {% if notes %}
+                <div class="space-y-3">
+                {% for note in notes %}
+                    <div class="list-item-card">
+                        <h1>{{ note.heading }}</h1>
+                        <p class="text-gray-700 text-sm whitespace-pre-wrap">{{ note.content }}</p>
+                        <p class="text-xs text-gray-400 mt-2">Dibuat: {{ note.created_at|date:"d M Y, H:i" }}</p>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-sm text-gray-500 italic bg-gray-50 p-3 rounded-md border border-gray-200">Belum ada catatan.</p>
+            {% endif %}
+
+            <form action="{% url 'add_note' task.id %}" method="post" class="mt-6 p-4 bg-gray-50 rounded-md border border-gray-200 space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label for="heading" class="form-label">Judul Catatan</label>
+                    <input type="text" id="heading" name="heading" required class="form-input">
+                </div>
+                <div>
+                    <label for="content" class="form-label">Isi Catatan:</label>
+                    <textarea id="content" name="content" rows="4" required class="form-textarea"></textarea>
+                </div>
+                <button type="submit" class="submit-button">Simpan Catatan</button>
+            </form>
+        </section>
+
+        <!-- Bagian Komentar -->
+        <section class="mb-10">
+            <h2 class="text-xl font-medium text-gray-800 mb-4">Komentar</h2>
+            {% if combined %} <!-- Asumsi Anda mengganti 'combined' menjadi 'combined' atau yang lebih deskriptif -->
+                <div class="space-y-3">
+                {% for item in combined %}
+                    <div class="list-item-card">
+                        <p class="text-sm text-gray-700"><strong class="text-gray-900">@{{ item.user.username }}</strong>: {{ item.comment.comment }}</p>
+                        <p class="text-xs text-gray-400 mt-1">{{ item.comment.commented_at|date:"d M Y, H:i" }}</p>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-sm text-gray-500 italic bg-gray-50 p-3 rounded-md border border-gray-200">Belum ada komentar.</p>
+            {% endif %}
+
+            <form action="{% url 'add_comment' task.id %}" method="post" class="mt-6 p-4 bg-gray-50 rounded-md border border-gray-200">
+                {% csrf_token %}
+                <div>
+                    <label for="comment_text" class="form-label sr-only">Tambahkan komentar</label>
+                    <textarea name="comment" id="comment_text" placeholder="Tambahkan komentar..." required class="form-textarea" rows="3"></textarea>
+                </div>
+                <button type="submit" class="submit-button mt-2">Kirim Komentar</button>
+            </form>
+        </section>
+
+        <!-- Bagian To-Do List -->
+        <section>
+            <h2 class="text-xl font-medium text-gray-800 mb-4">To-Do List</h2>
+            {% if todos %}
+                <form method="post" action="{% url 'update_todos' task.id %}" class="mb-6">
+                    {% csrf_token %}
+                    <div class="space-y-2 bg-white border border-gray-200 rounded-md p-4">
+                        {% for todo in todos %}
+                        <label class="flex items-center p-2 rounded-md hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" name="todo_ids" value="{{ todo.id }}" {% if todo.is_done %}checked{% endif %}
+                                   class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 mr-3">
+                            <span class="text-sm text-gray-700 {% if todo.is_done %}line-through text-gray-500{% endif %}">{{ todo.title }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="submit-button mt-4">Update Checklist</button>
+                </form>
+            {% else %}
+                <p class="text-sm text-gray-500 italic bg-gray-50 p-3 rounded-md border border-gray-200">Belum ada to-do list.</p>
+            {% endif %}
+
+            <form action="{% url 'add_todo' task.id %}" method="post" class="mt-6 p-4 bg-gray-50 rounded-md border border-gray-200 flex items-center space-x-3">
+                {% csrf_token %}
+                <div class="flex-grow">
+                    <label for="todo_title" class="form-label sr-only">Tambah To-Do</label>
+                    <input type="text" id="todo_title" name="todo" placeholder="Ketik item to-do baru..." required class="form-input">
+                </div>
+                <button type="submit" class="subtle-button whitespace-nowrap">Tambah</button>
+            </form>
+        </section>
+
+        <section>
+            <form action="{% url 'add_attachment' task.id% }" method="post" enctype="multipart/form-data" class="mt-8 p-4 bg-gray-50 rounded-md border border-gray-200">
+                {% csrf_token %}
+                <h2 class="text-xl font-medium text-gray-800 mb-4">Lampiran</h2>
+                <div class="mb-4">
+                    <label for="attachment" class="form-label">Tambahkan Lampiran:</label>
+                    <input type="file" id="attachment" name="attachment" accept=".jpg,.jpeg,.png,.pdf,.docx,.txt, .xlsx" class="form-input">
+                </div>
+                <button type="submit" class="submit-button">Kirim Lampiran</button>
+            </form>
+        </section>
+
+        <!-- Footer Sederhana -->
+        <footer class="mt-12 pt-8 border-t border-gray-200 text-center text-gray-400 text-xs">
+            <p>&copy; {% now "Y" %} Nama Aplikasi Anda.</p>
+        </footer>
+    </div>
+</body>
+</html>

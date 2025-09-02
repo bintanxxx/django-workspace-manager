@@ -1,0 +1,13 @@
+<h1>Buat Catatan</h1>
+
+<form action="" method="post">
+    {% csrf_token %}
+
+    <label for="heading">Header</label>
+    <input type="text" id="heading" name="heading" required>
+    
+    <label for="content">Isi Catatan:</label>
+    <textarea id="content" name="content" rows="4" cols="50" required></textarea>
+    
+    <button type="submit">Simpan Catatan</button>
+</form>

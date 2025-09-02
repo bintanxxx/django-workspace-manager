@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfirmasi Hapus: {{ workspace.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1f2937;
+        }
+        /* Tombol Aksi */
+        .action-button {
+             @apply w-full flex items-center justify-center py-3 px-4 border rounded-lg shadow-sm text-sm font-semibold transition-all duration-150 ease-in-out;
+        }
+        .danger-button {
+             @apply text-white bg-red-600 border-transparent hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500;
+        }
+        .danger-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+        }
+        .secondary-button {
+            @apply text-gray-800 bg-white border-gray-300 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500;
+        }
+    </style>
+</head>
+<body class="antialiased flex items-center justify-center min-h-screen">
+
+    <div class="max-w-md w-full">
+        <div class="bg-white p-8 rounded-2xl shadow-xl text-center">
+            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+            </div>
+            <div class="mt-3 text-center">
+                <h2 class="text-xl font-bold text-gray-900">Hapus Workspace</h2>
+                <div class="mt-2">
+                    <p class="text-sm text-gray-600">
+                        Apakah Anda yakin ingin menghapus workspace <strong class="font-semibold">{{ workspace.name }}</strong>?
+                    </p>
+                    <p class="mt-1 text-sm text-gray-500">Semua anggota akan dihapus dan tindakan ini tidak dapat diurungkan.</p>
+                </div>
+            </div>
+            
+            <form method="POST" class="mt-6">
+                {% csrf_token %}
+                <div class="space-y-3">
+                    <button type="submit" class="action-button danger-button">Ya, Hapus Workspace</button>
+                    <a href="{% url 'workspace_detail' workspace.id %}" class="action-button secondary-button">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
+<!-- ```
+
+### Ringkasan Perubahan:
+
+1.  **Perbaikan Logika View:** Kesalahan `AttributeError` pada `QuerySet` telah diperbaiki dengan menggunakan `.update(is_deleted=True)`.
+2.  **Halaman Konfirmasi Baru:** Pendekatan JavaScript `confirm()` diganti dengan halaman konfirmasi yang sebenarnya. Ini memberikan pengalaman pengguna yang lebih baik, lebih aman, dan lebih konsisten dengan desain aplikasi Anda.
+3.  **Desain Modern:** Halaman konfirmasi dirancang dengan ikon peringatan, pesan yang jelas, dan tombol aksi yang diberi warna untuk membedakan antara tindakan berbahaya (merah) dan tindakan aman (putih).
+
+Sekarang, alur kerjanya akan seperti ini:
+1.  Pengguna mengklik tombol "Hapus Workspace" di halaman detail.
+2.  Mereka diarahkan (via GET) ke halaman konfirmasi `delete.html` yang baru.
+3.  Jika mereka mengklik "Ya, Hapus Workspace", form akan mengirim permintaan POST, dan logika di *view* Anda akan berjalan dengan benar.
+4.  Jika mereka mengklik "Batal", mereka akan kembali ke halaman deta -->
